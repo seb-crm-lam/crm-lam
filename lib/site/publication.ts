@@ -37,8 +37,7 @@ const DUREE_MAX_FINALISER_MS = 10 * 60 * 1000;
 
 const TYPE: Record<string, string> = {
   riad: "Riad",
-  villa: "Villa",
-  maison: "Maison", // 27 novembre 2026 — ⚠️ à déclarer côté site avant tout envoi
+  villa: "Villa et maison", // 29 novembre 2026 — ⚠️ le site doit l'accepter avant tout envoi
   appartement: "Appartement",
   terrain: "Terrain",
   fonds_commerce: "Fonds de commerce",
@@ -161,10 +160,10 @@ export function construireFiche(bien: Bien, photos: BienPhoto[] | null): Record<
     fiche.loyerMensuel = bien.loyerMensuel;
     fiche.chargesMensuelles = bien.chargesMensuelles;
   }
-  // 27 novembre 2026 : « maison » suit les surfaces d'une villa.
-  if (t === "riad" || t === "villa" || t === "maison" || estFonds) fiche.surfaceSol = bien.surfaceSol;
-  if (t === "villa" || t === "maison" || t === "appartement") fiche.surfaceHabitable = bien.surfaceHabitable;
-  if (t === "villa" || t === "maison" || t === "terrain") fiche.surfaceTerrain = bien.surfaceTerrain;
+  // 29 novembre 2026 : « Villa et maison » = un seul type (clé interne villa).
+  if (t === "riad" || t === "villa" || estFonds) fiche.surfaceSol = bien.surfaceSol;
+  if (t === "villa" || t === "appartement") fiche.surfaceHabitable = bien.surfaceHabitable;
+  if (t === "villa" || t === "terrain") fiche.surfaceTerrain = bien.surfaceTerrain;
   if (t === "terrain") {
     fiche.terrainViabilise = bien.terrainViabilise ?? false;
     fiche.constructible = bien.constructible ?? false;

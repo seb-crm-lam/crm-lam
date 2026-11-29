@@ -43,8 +43,7 @@ export function heuresDepuisTexte(iso: string): string {
 
 export const TYPE_BIEN_LABELS: Record<string, string> = {
   riad: "Riad",
-  villa: "Villa",
-  maison: "Maison", // 27 novembre 2026 — ajouté à la demande de Seb (surfaces comme une villa)
+  villa: "Villa et maison",
   appartement: "Appartement",
   terrain: "Terrain",
   fonds_commerce: "Fonds de commerce",

@@ -1,7 +1,7 @@
 // Types du prototype — mêmes noms de champs que
 // claude/CRM_LAM_schema_donnees.md (camelCase).
 
-export type TypeBien = "riad" | "villa" | "maison" | "appartement" | "terrain" | "fonds_commerce";
+export type TypeBien = "riad" | "villa" | "appartement" | "terrain" | "fonds_commerce";
 export type TransactionType = "vente" | "location_longue_duree";
 // Souhait d'un client : « en exploitation » ou « autre » (à rénover, semi-fini, à démolir, à exploiter ou prêt à vivre).
 export type EtatBienRecherche = "en_exploitation" | "autre";

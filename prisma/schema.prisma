@@ -46,7 +46,7 @@ model Bien {
   id        String   @id @default(uuid())
   reference String   @unique
   titre     String
-  typeBien  String // riad|villa|maison|appartement|terrain|fonds_commerce
+  typeBien  String // riad|villa|appartement|terrain|fonds_commerce
   transaction String // vente|location_longue_duree
 
   ville         String  @default("Marrakech")
