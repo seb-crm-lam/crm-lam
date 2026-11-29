@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bien } from "@/lib/types";
-import { formatDh, formatM2, TYPE_BIEN_LABELS, DIFFUSION_LABELS, STATUT_COMMERCIAL_LABELS } from "@/lib/format";
+import { formatDh, formatM2, TYPE_BIEN_LABELS, STATUT_JURIDIQUE_LABELS, DIFFUSION_LABELS, STATUT_COMMERCIAL_LABELS } from "@/lib/format";
 
 function diffusionPill(etat: string) {
   const cls = etat === "publie" ? "pill-green" : etat === "archive" ? "pill-red" : "pill-neutral";
@@ -36,10 +36,12 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
   const [quartier, setQuartier] = useState("");
   const [mode, setMode] = useState("");
   const [etat, setEtat] = useState("");
+  const [statutJuridique, setStatutJuridique] = useState("");
   const [surfaceMin, setSurfaceMin] = useState("");
   const [surfaceMax, setSurfaceMax] = useState("");
 
-  const typesPresents = useMemo(() => Array.from(new Set(biens.map((b) => b.typeBien))), [biens]);
+  // 29 novembre 2026 : le menu des types liste toujours les cinq types, présents ou non.
+  const typesListe = Object.keys(TYPE_BIEN_LABELS);
   const statutsPresents = useMemo(() => Array.from(new Set(biens.map((b) => b.statutCommercial))), [biens]);
   const diffusionsPresentes = useMemo(() => Array.from(new Set(biens.map((b) => b.diffusionEtat))), [biens]);
   const quartiersPresents = useMemo(
@@ -59,6 +61,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
       }
       if (typeBien && b.typeBien !== typeBien) return false;
       if (statutCommercial && b.statutCommercial !== statutCommercial) return false;
+      if (statutJuridique && b.statutJuridique !== statutJuridique) return false;
       if (diffusionEtat && b.diffusionEtat !== diffusionEtat) return false;
       if (quartier && b.quartierNom !== quartier) return false;
       if (mode && modeEntree(b) !== mode) return false;
@@ -75,7 +78,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
       }
       return true;
     });
-  }, [biens, recherche, typeBien, statutCommercial, diffusionEtat, quartier, mode, etat, surfaceMin, surfaceMax]);
+  }, [biens, recherche, typeBien, statutCommercial, diffusionEtat, quartier, mode, etat, statutJuridique, surfaceMin, surfaceMax]);
 
   return (
     <div className="space-y-4">
@@ -89,7 +92,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
         />
         <select value={typeBien} onChange={(e) => setTypeBien(e.target.value)} className="input md:w-auto">
           <option value="">Tous types</option>
-          {typesPresents.map((t) => (
+          {typesListe.map((t) => (
             <option key={t} value={t}>
               {TYPE_BIEN_LABELS[t] ?? t}
             </option>
@@ -100,6 +103,19 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
           {statutsPresents.map((s) => (
             <option key={s} value={s}>
               {STATUT_COMMERCIAL_LABELS[s] ?? s}
+            </option>
+          ))}
+        </select>
+        <select
+          value={statutJuridique}
+          onChange={(e) => setStatutJuridique(e.target.value)}
+          className="input md:w-auto"
+          aria-label="Statut juridique"
+        >
+          <option value="">Tous statuts juridiques</option>
+          {Object.entries(STATUT_JURIDIQUE_LABELS).map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
             </option>
           ))}
         </select>

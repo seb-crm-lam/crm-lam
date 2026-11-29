@@ -115,8 +115,11 @@ function extraireChampsBien(formData: FormData, creation = false) {
     surfaceHabitable: champNombre(formData, "surfaceHabitable"),
     // 19 octobre : surface du terrain, villa et terrain seulement (cadrage §3) ;
     // facultative, hors feu vert. Vidée si le type n'est plus l'un des deux.
+    // 29 novembre : « Villa et maison » est un seul type (clé interne « villa »).
     surfaceTerrain:
-      typeBien === "villa" || typeBien === "terrain" ? champNombre(formData, "surfaceTerrain") : null,
+      typeBien === "villa" || typeBien === "terrain"
+        ? champNombre(formData, "surfaceTerrain")
+        : null,
     chambres: champNombre(formData, "chambres"),
     sallesBain: champNombre(formData, "sallesBain"),
     prixVente: champNombre(formData, "prixVente"),
