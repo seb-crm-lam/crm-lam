@@ -32,18 +32,17 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
   const [recherche, setRecherche] = useState("");
   const [typeBien, setTypeBien] = useState("");
   const [statutCommercial, setStatutCommercial] = useState("");
-  const [diffusionEtat, setDiffusionEtat] = useState("");
   const [quartier, setQuartier] = useState("");
-  const [mode, setMode] = useState("");
   const [etat, setEtat] = useState("");
   const [statutJuridique, setStatutJuridique] = useState("");
   const [surfaceMin, setSurfaceMin] = useState("");
   const [surfaceMax, setSurfaceMax] = useState("");
+  const [prixMin, setPrixMin] = useState("");
+  const [prixMax, setPrixMax] = useState("");
 
   // 29 novembre 2026 : le menu des types liste toujours les cinq types, présents ou non.
   const typesListe = Object.keys(TYPE_BIEN_LABELS);
   const statutsPresents = useMemo(() => Array.from(new Set(biens.map((b) => b.statutCommercial))), [biens]);
-  const diffusionsPresentes = useMemo(() => Array.from(new Set(biens.map((b) => b.diffusionEtat))), [biens]);
   const quartiersPresents = useMemo(
     () => Array.from(new Set(biens.map((b) => b.quartierNom).filter((q): q is string => !!q))).sort(),
     [biens]
@@ -53,6 +52,8 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
     const q = recherche.trim().toLowerCase();
     const min = surfaceMin.trim() === "" ? null : Number(surfaceMin.replace(",", "."));
     const max = surfaceMax.trim() === "" ? null : Number(surfaceMax.replace(",", "."));
+    const pmin = prixMin.trim() === "" ? null : Number(prixMin.replace(/[\s\u00a0]/g, "").replace(",", "."));
+    const pmax = prixMax.trim() === "" ? null : Number(prixMax.replace(/[\s\u00a0]/g, "").replace(",", "."));
     return biens.filter((b) => {
       if (q) {
         const correspond =
@@ -62,9 +63,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
       if (typeBien && b.typeBien !== typeBien) return false;
       if (statutCommercial && b.statutCommercial !== statutCommercial) return false;
       if (statutJuridique && b.statutJuridique !== statutJuridique) return false;
-      if (diffusionEtat && b.diffusionEtat !== diffusionEtat) return false;
       if (quartier && b.quartierNom !== quartier) return false;
-      if (mode && modeEntree(b) !== mode) return false;
       // 23 novembre 2026 — filtre « État » (affichage seulement). « À rénover ou à démolir » = à_renover + a_demolir ;
       // « Semi-fini » reste à part. Un bien sans état ne ressort que sous « Tous ».
       if (etat === "en_exploitation" && b.etatBien !== "en_exploitation") return false;
@@ -76,9 +75,15 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
         if (min !== null && !Number.isNaN(min) && b.surfaceSol < min) return false;
         if (max !== null && !Number.isNaN(max) && b.surfaceSol > max) return false;
       }
+      // Prix de vente : un bien « sur demande » (sans prix) est écarté dès qu'une borne est saisie.
+      if ((pmin !== null && !Number.isNaN(pmin)) || (pmax !== null && !Number.isNaN(pmax))) {
+        if (b.prixSurDemande || b.prixVente === null || b.prixVente === undefined) return false;
+        if (pmin !== null && !Number.isNaN(pmin) && b.prixVente < pmin) return false;
+        if (pmax !== null && !Number.isNaN(pmax) && b.prixVente > pmax) return false;
+      }
       return true;
     });
-  }, [biens, recherche, typeBien, statutCommercial, diffusionEtat, quartier, mode, etat, statutJuridique, surfaceMin, surfaceMax]);
+  }, [biens, recherche, typeBien, statutCommercial, quartier, etat, statutJuridique, surfaceMin, surfaceMax, prixMin, prixMax]);
 
   return (
     <div className="space-y-4">
@@ -119,14 +124,6 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
             </option>
           ))}
         </select>
-        <select value={diffusionEtat} onChange={(e) => setDiffusionEtat(e.target.value)} className="input md:w-auto">
-          <option value="">Toute diffusion</option>
-          {diffusionsPresentes.map((d) => (
-            <option key={d} value={d}>
-              {DIFFUSION_LABELS[d] ?? d}
-            </option>
-          ))}
-        </select>
         <select value={quartier} onChange={(e) => setQuartier(e.target.value)} className="input md:w-auto">
           <option value="">Tous quartiers</option>
           {quartiersPresents.map((q) => (
@@ -134,11 +131,6 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
               {q}
             </option>
           ))}
-        </select>
-        <select value={mode} onChange={(e) => setMode(e.target.value)} className="input md:w-auto">
-          <option value="">Tous modes</option>
-          <option value="direct">Direct</option>
-          <option value="via">Via intermédiaire</option>
         </select>
         <select value={etat} onChange={(e) => setEtat(e.target.value)} className="input md:w-auto" aria-label="État">
           <option value="">Tous états</option>
@@ -169,6 +161,25 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
           className="input md:w-auto md:min-w-[200px]"
         />
         <datalist id="surfaces-max" />
+        {/* Prix de vente (DH) : deux champs vides, saisis à la main, comme la surface. */}
+        <input
+          type="text"
+          inputMode="decimal"
+          placeholder="Prix à partir de (DH)"
+          aria-label="Prix à partir de"
+          value={prixMin}
+          onChange={(e) => setPrixMin(e.target.value)}
+          className="input md:w-auto md:min-w-[200px]"
+        />
+        <input
+          type="text"
+          inputMode="decimal"
+          placeholder="Prix jusqu'à (DH)"
+          aria-label="Prix jusqu'à"
+          value={prixMax}
+          onChange={(e) => setPrixMax(e.target.value)}
+          className="input md:w-auto md:min-w-[200px]"
+        />
       </div>
 
       <div className="label-sm">
