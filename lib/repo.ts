@@ -506,7 +506,9 @@ export function matchBiensPourRecherche(
   recherche: Recherche,
   options: OptionsRapprochement = {}
 ): MatchResult[] {
-  const biens = listBiens().filter((b) => b.diffusionEtat !== "archive");
+  // Décision de Seb du 3 décembre 2026 : seuls les biens « Disponible »
+  // apparaissent dans le rapprochement (ni Vendu, ni Sous promesse, ni Loué, ni Retiré).
+  const biens = listBiens().filter((b) => b.diffusionEtat !== "archive" && b.statutCommercial === "disponible");
   const results: MatchResult[] = [];
 
   for (const bien of biens) {

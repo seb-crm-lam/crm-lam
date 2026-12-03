@@ -62,7 +62,8 @@ export default function RapprochementPage({
   const mode = searchParams.mode === "bien" ? "bien" : "recherche";
   const voirExclus = searchParams.exclus === "1";
   const contacts = listContacts().filter((c) => c.statut === "en_recherche");
-  const biens = listBiens().filter((b) => b.diffusionEtat !== "archive");
+  // Seuls les biens « Disponible » sont rapprochés (décision du 3 décembre 2026).
+  const biens = listBiens().filter((b) => b.diffusionEtat !== "archive" && b.statutCommercial === "disponible");
 
   const contactId = searchParams.contactId ?? contacts[0]?.id;
   const bienId = searchParams.bienId ?? biens[0]?.id;
