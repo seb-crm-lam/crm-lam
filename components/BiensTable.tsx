@@ -60,7 +60,15 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
     const cmax = chambresMax.trim() === "" ? null : Number(chambresMax);
     const cminOk = cmin !== null && !Number.isNaN(cmin);
     const cmaxOk = cmax !== null && !Number.isNaN(cmax);
+    // 6 décembre 2026 : dès qu'un filtre est rempli, seuls les biens « Disponible » ressortent.
+    // Sans filtre, tout s'affiche. Si Seb choisit lui-même un statut dans le menu « Tous statuts »,
+    // son choix prime (sinon « Vendu » ne donnerait jamais rien). Affichage seulement.
+    const filtreActif =
+      q !== "" || typeBien !== "" || statutJuridique !== "" || quartier !== "" || etat !== "" ||
+      (min !== null && !Number.isNaN(min)) || (max !== null && !Number.isNaN(max)) ||
+      (pmin !== null && !Number.isNaN(pmin)) || (pmax !== null && !Number.isNaN(pmax)) || cminOk || cmaxOk;
     return biens.filter((b) => {
+      if (filtreActif && !statutCommercial && b.statutCommercial !== "disponible") return false;
       if (q) {
         const correspond =
           b.reference.toLowerCase().includes(q) || b.titre.toLowerCase().includes(q);
