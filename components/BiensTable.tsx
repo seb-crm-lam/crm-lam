@@ -39,6 +39,8 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
   const [surfaceMax, setSurfaceMax] = useState("");
   const [prixMin, setPrixMin] = useState("");
   const [prixMax, setPrixMax] = useState("");
+  const [chambresMin, setChambresMin] = useState("");
+  const [chambresMax, setChambresMax] = useState("");
 
   // 29 novembre 2026 : le menu des types liste toujours les cinq types, présents ou non.
   const typesListe = Object.keys(TYPE_BIEN_LABELS);
@@ -54,6 +56,10 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
     const max = surfaceMax.trim() === "" ? null : Number(surfaceMax.replace(",", "."));
     const pmin = prixMin.trim() === "" ? null : Number(prixMin.replace(/[\s\u00a0]/g, "").replace(",", "."));
     const pmax = prixMax.trim() === "" ? null : Number(prixMax.replace(/[\s\u00a0]/g, "").replace(",", "."));
+    const cmin = chambresMin.trim() === "" ? null : Number(chambresMin);
+    const cmax = chambresMax.trim() === "" ? null : Number(chambresMax);
+    const cminOk = cmin !== null && !Number.isNaN(cmin);
+    const cmaxOk = cmax !== null && !Number.isNaN(cmax);
     return biens.filter((b) => {
       if (q) {
         const correspond =
@@ -81,9 +87,22 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
         if (pmin !== null && !Number.isNaN(pmin) && b.prixVente < pmin) return false;
         if (pmax !== null && !Number.isNaN(pmax) && b.prixVente > pmax) return false;
       }
+      // Chambres (6 décembre 2026) : fourchette stricte. Riad, villa et appartement sans nombre renseigné
+      // restent dans la liste (pastille « à vérifier ») ; terrain et fonds de commerce sont écartés.
+      if (cminOk || cmaxOk) {
+        if (b.typeBien === "terrain" || b.typeBien === "fonds_commerce") return false;
+        if (b.chambres !== null && b.chambres !== undefined) {
+          if (cminOk && b.chambres < (cmin as number)) return false;
+          if (cmaxOk && b.chambres > (cmax as number)) return false;
+        }
+      }
       return true;
     });
-  }, [biens, recherche, typeBien, statutCommercial, quartier, etat, statutJuridique, surfaceMin, surfaceMax, prixMin, prixMax]);
+  }, [biens, recherche, typeBien, statutCommercial, quartier, etat, statutJuridique, surfaceMin, surfaceMax, prixMin, prixMax, chambresMin, chambresMax]);
+
+  const chambresFiltre = chambresMin.trim() !== "" || chambresMax.trim() !== "";
+  const chambresAVerifier = (b: Bien) => chambresFiltre && (b.chambres === null || b.chambres === undefined);
+  const pastilleChambres = <span className="pill pill-neutral">Chambres à vérifier</span>;
 
   return (
     <div className="space-y-4">
@@ -161,6 +180,25 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
           className="input md:w-auto md:min-w-[200px]"
         />
         <datalist id="surfaces-max" />
+        {/* Chambres : deux champs vides, entiers, saisis à la main, comme la surface. */}
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder="Chambres : au moins"
+          aria-label="Chambres : au moins"
+          value={chambresMin}
+          onChange={(e) => setChambresMin(e.target.value.replace(/\D/g, ""))}
+          className="input md:w-auto md:min-w-[200px]"
+        />
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder="Chambres : jusqu'à"
+          aria-label="Chambres : jusqu'à"
+          value={chambresMax}
+          onChange={(e) => setChambresMax(e.target.value.replace(/\D/g, ""))}
+          className="input md:w-auto md:min-w-[200px]"
+        />
         {/* Prix de vente (DH) : deux champs vides, saisis à la main, comme la surface. */}
         <input
           type="text"
@@ -211,6 +249,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                   <span>{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</span>
                   {b.quartierNom && <span>{b.quartierNom}</span>}
                   <span>{STATUT_COMMERCIAL_LABELS[b.statutCommercial] ?? b.statutCommercial}</span>
+                  {chambresAVerifier(b) && pastilleChambres}
                 </div>
               </Link>
             </li>
@@ -249,6 +288,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                   <td className="px-4 py-3">
                     {b.titre}
                     <div className="text-xs text-muted">{origineTexte(b)}</div>
+                    {chambresAVerifier(b) && <div className="mt-1">{pastilleChambres}</div>}
                   </td>
                   <td className="px-4 py-3">{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</td>
                   <td className="px-4 py-3">{b.quartierNom ?? "—"}</td>
