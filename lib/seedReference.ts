@@ -107,6 +107,9 @@ const PRESTATIONS: PrestationSeed[] = [
 //  - 1er décembre 2026 : « Sidi Youssef Ben Ali », niveau principal (hors
 //    Médina, précisé par Seb) — sans texte d'introduction. ⚠️ À déclarer côté
 //    site avant tout envoi.
+//  - 7 décembre 2026 : « Golf Amelkis », niveau principal comme Route de
+//    Ouarzazate (choix de Seb ; Amelkis reste un quartier à part) — sans texte
+//    d'introduction. ⚠️ À déclarer côté site avant tout envoi.
 const QUARTIERS_AJOUTES: QuartierSeed[] = [
   { id: '0202ab30-6ca1-48a9-a8be-bd330d766f5b', nom: 'Route de Ouarzazate', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: '1d342d48-77da-4cd0-9ce5-f8a5855770c3', nom: 'Victor Hugo', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
@@ -114,6 +117,7 @@ const QUARTIERS_AJOUTES: QuartierSeed[] = [
   { id: 'cf42f949-ecc0-4362-bf80-7df3ee7380f7', nom: 'Zaouia Abassia', quartierParentId: '483fdcdc-35a8-40ab-be3b-8a830cf97021', texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: 'd00933b8-e7cd-4a78-90b5-79ed1195293b', nom: 'Sidi Amara', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: '030d4533-7be6-422a-b5af-2868b26c336f', nom: 'Sidi Youssef Ben Ali', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
+  { id: '39dd5c78-3527-4553-b80b-1b4c34676e5a', nom: 'Golf Amelkis', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
 ];
 
 // Prestations ajoutées après la liste de départ. Insérées au démarrage si elles
