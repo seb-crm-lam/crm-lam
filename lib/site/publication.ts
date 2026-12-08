@@ -397,15 +397,15 @@ export async function publierBienSurSite(bienId: string): Promise<ResultatPublic
       if (photos.length === 0) {
         throw new ErreurPublication("Impossible de publier sans photo (seul refus technique, 14 septembre).");
       }
-      // Garde-fou coordonnées (29 septembre) : le site ne connaît pas la
-      // position exacte, c'est donc au CRM de refuser l'envoi.
+      // Coordonnées : plus obligatoires pour publier (décision de Seb, 8 décembre
+      // 2026 — retire le refus du 29 septembre). Sans coordonnées, le bien part
+      // avec latitude/longitude à null : le site n'affiche pas de carte.
+      // Garde-fou conservé UNIQUEMENT quand des coordonnées existent : le site
+      // ne connaît pas la position exacte, c'est au CRM de refuser un décalage
+      // inférieur à 100 m (le cercle serait centré sur le bien).
       if (
-        bien.latitudeExacte == null || bien.longitudeExacte == null ||
-        bien.latitudePubliee == null || bien.longitudePubliee == null
-      ) {
-        throw new ErreurPublication("Impossible de publier sans coordonnées : saisir la latitude et la longitude exactes, puis enregistrer la fiche.");
-      }
-      if (
+        bien.latitudeExacte != null && bien.longitudeExacte != null &&
+        bien.latitudePubliee != null && bien.longitudePubliee != null &&
         distanceMetres(
           { latitude: bien.latitudeExacte, longitude: bien.longitudeExacte },
           { latitude: bien.latitudePubliee, longitude: bien.longitudePubliee }
