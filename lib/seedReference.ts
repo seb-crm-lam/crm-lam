@@ -110,6 +110,9 @@ const PRESTATIONS: PrestationSeed[] = [
 //  - 7 décembre 2026 : « Golf Amelkis », niveau principal comme Route de
 //    Ouarzazate (choix de Seb ; Amelkis reste un quartier à part) — sans texte
 //    d'introduction. ⚠️ À déclarer côté site avant tout envoi.
+//  - 8 décembre 2026 : « Chrifia », niveau principal comme Guéliz et Victor
+//    Hugo (demande de Seb) — sans texte d'introduction. ⚠️ À déclarer côté site
+//    avant tout envoi.
 const QUARTIERS_AJOUTES: QuartierSeed[] = [
   { id: '0202ab30-6ca1-48a9-a8be-bd330d766f5b', nom: 'Route de Ouarzazate', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: '1d342d48-77da-4cd0-9ce5-f8a5855770c3', nom: 'Victor Hugo', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
@@ -118,6 +121,7 @@ const QUARTIERS_AJOUTES: QuartierSeed[] = [
   { id: 'd00933b8-e7cd-4a78-90b5-79ed1195293b', nom: 'Sidi Amara', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: '030d4533-7be6-422a-b5af-2868b26c336f', nom: 'Sidi Youssef Ben Ali', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
   { id: '39dd5c78-3527-4553-b80b-1b4c34676e5a', nom: 'Golf Amelkis', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
+  { id: 'c2121aa7-4d37-41dc-bd61-815e7a5acd84', nom: 'Chrifia', quartierParentId: null, texteIntroductionPublie: 0, datePremierSignalement: null },
 ];
 
 // Prestations ajoutées après la liste de départ. Insérées au démarrage si elles
