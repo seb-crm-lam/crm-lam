@@ -125,7 +125,7 @@ function extraireChampsBien(formData: FormData, creation = false) {
     // facultative, hors feu vert. Vidée si le type n'est plus l'un des deux.
     // 29 novembre : « Villa et maison » est un seul type (clé interne « villa »).
     surfaceTerrain:
-      typeBien === "villa" || typeBien === "terrain"
+      typeBien === "villa" || typeBien === "ferme" || typeBien === "terrain"
         ? champNombre(formData, "surfaceTerrain")
         : null,
     chambres: champNombre(formData, "chambres"),
@@ -363,7 +363,7 @@ function verifierChampsContact(champs: { nom: string; telephone: string | null }
 // les recherches plus anciennes, s'il y en a, ne sont pas touchées.
 // ---------------------------------------------------------------------------
 
-const TYPES_BIEN_RECHERCHE = ["riad", "villa", "appartement", "terrain", "fonds_commerce"];
+const TYPES_BIEN_RECHERCHE = ["riad", "villa", "appartement", "terrain", "fonds_commerce", "ferme"];
 const ETATS_RECHERCHE = ["en_exploitation", "autre"];
 const STATUTS_RECHERCHE = ["actif", "satisfait", "abandonne"];
 
