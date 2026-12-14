@@ -47,6 +47,7 @@ export const TYPE_BIEN_LABELS: Record<string, string> = {
   appartement: "Appartement",
   terrain: "Terrain",
   fonds_commerce: "Fonds de commerce",
+  ferme: "Ferme et propriété agricole", // 14 décembre 2026
 };
 
 // Statut juridique d'un bien : même liste que la saisie (14 septembre 2026).

@@ -41,6 +41,7 @@ const TYPE: Record<string, string> = {
   appartement: "Appartement",
   terrain: "Terrain",
   fonds_commerce: "Fonds de commerce",
+  ferme: "Ferme et propriété agricole", // 14 décembre 2026 — ⚠️ le site doit la déclarer avant tout envoi
 };
 const TRANSACTION: Record<string, string> = { vente: "Vente", location_longue_duree: "Location longue durée" };
 const ETAT: Record<string, string> = {
@@ -161,9 +162,10 @@ export function construireFiche(bien: Bien, photos: BienPhoto[] | null): Record<
     fiche.chargesMensuelles = bien.chargesMensuelles;
   }
   // 29 novembre 2026 : « Villa et maison » = un seul type (clé interne villa).
-  if (t === "riad" || t === "villa" || estFonds) fiche.surfaceSol = bien.surfaceSol;
-  if (t === "villa" || t === "appartement") fiche.surfaceHabitable = bien.surfaceHabitable;
-  if (t === "villa" || t === "terrain") fiche.surfaceTerrain = bien.surfaceTerrain;
+  // 14 décembre 2026 : « Ferme et propriété agricole » = mêmes surfaces qu'une villa.
+  if (t === "riad" || t === "villa" || t === "ferme" || estFonds) fiche.surfaceSol = bien.surfaceSol;
+  if (t === "villa" || t === "ferme" || t === "appartement") fiche.surfaceHabitable = bien.surfaceHabitable;
+  if (t === "villa" || t === "ferme" || t === "terrain") fiche.surfaceTerrain = bien.surfaceTerrain;
   if (t === "terrain") {
     fiche.terrainViabilise = bien.terrainViabilise ?? false;
     fiche.constructible = bien.constructible ?? false;
