@@ -667,8 +667,11 @@ export async function ajouterPhotosBien(bienId: string, formData: FormData) {
          VALUES (@id, @bienId, @chemin, @chemin, @ordre, 1)`
       ).run({ id: randomUUID(), bienId, chemin, ordre });
       ordre += 1;
-    } catch {
-      echecs.push(fichier.name);
+    } catch (e) {
+      // 14 décembre 2026 : le vrai motif était avalé ; on le journalise et on l'affiche.
+      const motif = (e instanceof Error ? e.message : String(e)).replace(/[|\n\r]+/g, " ").slice(0, 200);
+      console.error("[photos-bien]", JSON.stringify({ bienId, fichier: fichier.name, taille: fichier.size, motif }));
+      echecs.push(`${fichier.name} — ${motif}`);
     }
   }
 

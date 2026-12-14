@@ -150,7 +150,7 @@ export default function FicheBienPage({
             </div>
             {photosRefusees.length > 0 && (
               <p className="text-sm text-red-700" role="alert">
-                ✗ Conversion impossible, à renvoyer : {photosRefusees.join(", ")}
+                ✗ Photo(s) non ajoutée(s), à renvoyer : {photosRefusees.join(" · ")}
               </p>
             )}
             {photos.length === 0 ? (
