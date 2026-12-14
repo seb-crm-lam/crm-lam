@@ -17,12 +17,20 @@ import { blocFondsParDefaut } from "./pieces";
 // champs non couverts ici restent modifiables plus tard sans rien casser.
 // ---------------------------------------------------------------------------
 
+// 14 décembre 2026 : la référence est le PLUS GRAND numéro existant + 1.
+// L'ancien calcul prenait le dernier bien créé (date à la seconde près) : dès
+// que l'ordre de création ne suivait pas celui des numéros, il retombait sur
+// un numéro déjà pris et SQLite refusait l'enregistrement (UNIQUE Bien.reference).
+// Conséquence voulue (décision de Seb) : le numéro d'un bien supprimé peut être
+// réutilisé s'il était le plus élevé.
 function prochaineReference(): string {
-  const row = db.prepare(`SELECT reference FROM Bien ORDER BY createdAt DESC LIMIT 1`).get() as
-    | { reference: string }
-    | undefined;
-  const dernierNumero = row ? parseInt(row.reference.replace("LAM-", ""), 10) || 0 : 0;
-  return `LAM-${String(dernierNumero + 1).padStart(4, "0")}`;
+  const row = db
+    .prepare(
+      `SELECT MAX(CAST(SUBSTR(reference, 5) AS INTEGER)) AS dernier
+         FROM Bien WHERE reference LIKE 'LAM-%'`
+    )
+    .get() as { dernier: number | null };
+  return `LAM-${String((row.dernier ?? 0) + 1).padStart(4, "0")}`;
 }
 
 function champTexte(formData: FormData, nom: string): string | null {
@@ -694,6 +702,71 @@ export async function supprimerPhotoBien(photoId: string, bienId: string) {
     }
   }
   revalidatePath(`/biens/${bienId}`);
+}
+
+// Suppression d'un bien (décision de Seb, 14 décembre 2026). Règle retenue :
+// seuls les brouillons sans historique sont supprimables. Refus si le bien a
+// été envoyé au site, publié, ou s'il est lié à une publication réseau, un
+// bon de visite, un document, une demande ou un événement. Les photos, les
+// prestations et les pièces du dossier partent avec lui.
+export async function supprimerBien(bienId: string): Promise<{ erreur: string } | void> {
+  const bien = db
+    .prepare(`SELECT reference, diffusionEtat, siteIdentifiant FROM Bien WHERE id = ?`)
+    .get(bienId) as { reference: string; diffusionEtat: string; siteIdentifiant: number | null } | undefined;
+  if (!bien) return { erreur: "Ce bien n'existe plus." };
+
+  if (bien.diffusionEtat !== "brouillon" || bien.siteIdentifiant !== null) {
+    return {
+      erreur: `${bien.reference} ne peut pas être supprimé : il a été publié ou envoyé au site. Passez-le d'abord en brouillon et retirez-le du site.`,
+    };
+  }
+  const liens: [string, string][] = [
+    ["Publication", "une publication sur un réseau"],
+    ["BonVisiteLigne", "un bon de visite"],
+    ["Document", "un document"],
+    ["Demande", "une demande"],
+    ["Evenement", "un historique"],
+  ];
+  for (const [table, libelle] of liens) {
+    const lie = db.prepare(`SELECT 1 FROM ${table} WHERE bienId = ? LIMIT 1`).get(bienId);
+    if (lie) {
+      return { erreur: `${bien.reference} ne peut pas être supprimé : il est lié à ${libelle}.` };
+    }
+  }
+
+  const photos = db
+    .prepare(`SELECT cheminOriginal, cheminWeb FROM BienPhoto WHERE bienId = ?`)
+    .all(bienId) as { cheminOriginal: string | null; cheminWeb: string | null }[];
+
+  db.transaction(() => {
+    db.prepare(`DELETE FROM BienPhoto WHERE bienId = ?`).run(bienId);
+    db.prepare(`DELETE FROM BienPrestation WHERE bienId = ?`).run(bienId);
+    db.prepare(`DELETE FROM PieceDossier WHERE bienId = ?`).run(bienId);
+    db.prepare(`DELETE FROM Bien WHERE id = ?`).run(bienId);
+  })();
+
+  // Fichiers des photos effacés du volume, sauf s'ils servent encore à une autre photo.
+  for (const photo of photos) {
+    for (const chemin of new Set([photo.cheminOriginal, photo.cheminWeb])) {
+      if (!chemin) continue;
+      const encoreUtilise = db
+        .prepare(`SELECT 1 FROM BienPhoto WHERE cheminOriginal = @c OR cheminWeb = @c LIMIT 1`)
+        .get({ c: chemin });
+      const absolu = cheminAbsoluDocument(chemin);
+      if (!encoreUtilise && absolu) {
+        try {
+          fs.unlinkSync(absolu);
+        } catch {
+          // fichier déjà absent : rien à faire
+        }
+      }
+    }
+  }
+
+  revalidatePath("/biens");
+  revalidatePath("/journee");
+  revalidatePath("/rapprochement");
+  redirect("/biens");
 }
 
 // ---------------------------------------------------------------------------

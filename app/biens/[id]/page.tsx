@@ -15,6 +15,7 @@ import {
 import { marquerDocumentSigne, ajouterPhotosBien, supprimerPhotoBien } from "@/lib/actions";
 import EnvoyerCompteRendu from "@/components/EnvoyerCompteRendu";
 import PublierSurSite from "@/components/site/PublierSurSite";
+import SupprimerBien from "@/components/SupprimerBien";
 import SectionPublicationsBien from "@/components/publications/SectionPublicationsBien";
 import { blocFondsActif } from "@/lib/pieces";
 import {
@@ -126,6 +127,7 @@ export default function FicheBienPage({
           <a href={`/api/documents/mandat/${bien.id}`} target="_blank" className="btn-primary">
             Créer le mandat (PDF)
           </a>
+          <SupprimerBien id={bien.id} reference={bien.reference} />
         </div>
       </div>
 
