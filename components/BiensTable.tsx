@@ -254,7 +254,6 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                     {b.prixSurDemande ? "Sur demande" : formatDh(b.prixVente)}
                   </span>
                   {b.surfaceSol ? <span>{formatM2(b.surfaceSol)}</span> : null}
-                  <span>{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</span>
                   {b.quartierNom && <span>{b.quartierNom}</span>}
                   {b.statutJuridique && <span>{STATUT_JURIDIQUE_LABELS[b.statutJuridique] ?? b.statutJuridique}</span>}
                   <span>{STATUT_COMMERCIAL_LABELS[b.statutCommercial] ?? b.statutCommercial}</span>
@@ -272,7 +271,6 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
             <tr className="text-left label-sm border-b border-border">
               <th className="px-4 py-3 font-medium">Référence</th>
               <th className="px-4 py-3 font-medium">Titre</th>
-              <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium">Quartier</th>
               <th className="px-4 py-3 font-medium">Statut juridique</th>
               <th className="px-4 py-3 font-medium">Prix</th>
@@ -283,7 +281,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
           <tbody>
             {resultats.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-muted">
+                <td colSpan={7} className="px-4 py-6 text-center text-muted">
                   Aucun bien ne correspond.
                 </td>
               </tr>
@@ -300,7 +298,6 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                     <div className="text-xs text-muted">{origineTexte(b)}</div>
                     {chambresAVerifier(b) && <div className="mt-1">{pastilleChambres}</div>}
                   </td>
-                  <td className="px-4 py-3">{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</td>
                   <td className="px-4 py-3">{b.quartierNom ?? "—"}</td>
                   <td className="px-4 py-3">
                     {b.statutJuridique ? STATUT_JURIDIQUE_LABELS[b.statutJuridique] ?? b.statutJuridique : "—"}
