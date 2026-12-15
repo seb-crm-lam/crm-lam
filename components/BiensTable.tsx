@@ -256,6 +256,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                   {b.surfaceSol ? <span>{formatM2(b.surfaceSol)}</span> : null}
                   <span>{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</span>
                   {b.quartierNom && <span>{b.quartierNom}</span>}
+                  {b.statutJuridique && <span>{STATUT_JURIDIQUE_LABELS[b.statutJuridique] ?? b.statutJuridique}</span>}
                   <span>{STATUT_COMMERCIAL_LABELS[b.statutCommercial] ?? b.statutCommercial}</span>
                   {chambresAVerifier(b) && pastilleChambres}
                 </div>
@@ -273,6 +274,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
               <th className="px-4 py-3 font-medium">Titre</th>
               <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium">Quartier</th>
+              <th className="px-4 py-3 font-medium">Statut juridique</th>
               <th className="px-4 py-3 font-medium">Prix</th>
               <th className="px-4 py-3 font-medium">Diffusion</th>
               <th className="px-4 py-3 font-medium">Statut</th>
@@ -281,7 +283,7 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
           <tbody>
             {resultats.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-muted">
+                <td colSpan={8} className="px-4 py-6 text-center text-muted">
                   Aucun bien ne correspond.
                 </td>
               </tr>
@@ -300,6 +302,9 @@ export default function BiensTable({ biens }: { biens: Bien[] }) {
                   </td>
                   <td className="px-4 py-3">{TYPE_BIEN_LABELS[b.typeBien] ?? b.typeBien}</td>
                   <td className="px-4 py-3">{b.quartierNom ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    {b.statutJuridique ? STATUT_JURIDIQUE_LABELS[b.statutJuridique] ?? b.statutJuridique : "—"}
+                  </td>
                   <td className="px-4 py-3">
                     {b.prixSurDemande ? "Sur demande" : formatDh(b.prixVente)}
                     {b.surfaceSol ? <span className="label-sm"> · {formatM2(b.surfaceSol)}</span> : null}
