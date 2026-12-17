@@ -55,6 +55,7 @@ const STATUT_JURIDIQUE: Record<string, string> = {
   titre_foncier: "Titre foncier",
   melkia: "Melkia",
   en_requisition: "En réquisition",
+  melkia_en_requisition: "Melkia en cours de réquisition",
 };
 const MENTION: Record<string, string> = { coup_de_coeur: "Coup de cœur", rare: "Rare" };
 const NATURE_VENTE: Record<string, string> = { murs: "Murs", fonds: "Fonds", murs_et_fonds: "Murs et fonds" };
