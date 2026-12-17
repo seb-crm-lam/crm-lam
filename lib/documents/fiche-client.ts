@@ -17,6 +17,7 @@ const STATUT_JURIDIQUE_LABELS: Record<string, string> = {
   titre_foncier: "Titre foncier",
   melkia: "Melkia",
   en_requisition: "En réquisition",
+  melkia_en_requisition: "Melkia en cours de réquisition",
 };
 
 function nombre(n: number): string {

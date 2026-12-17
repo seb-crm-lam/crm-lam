@@ -97,6 +97,7 @@ export default function BienFormClient({ bien, quartiers, contacts, prestations,
               <option value="titre_foncier">Titre foncier</option>
               <option value="melkia">Melkia</option>
               <option value="en_requisition">En réquisition</option>
+              <option value="melkia_en_requisition">Melkia en cours de réquisition</option>
             </select>
           </Champ>
         </div>
