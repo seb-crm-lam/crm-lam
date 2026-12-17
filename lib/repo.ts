@@ -182,7 +182,7 @@ export function calculerFeuVert(bien: Bien): FeuVert {
     { label: "Prix (ou sur demande)", ok: bien.prixSurDemande || !!bien.prixVente },
     {
       label: "Statut juridique (titré ou melkia)",
-      ok: bien.statutJuridique === "titre_foncier" || bien.statutJuridique === "melkia",
+      ok: bien.statutJuridique === "titre_foncier" || bien.statutJuridique === "melkia" || bien.statutJuridique === "melkia_en_requisition",
     },
     { label: "Au moins une photo", ok: photos.length > 0 },
     { label: "Mandat signé par tous", ok: mandatSigne },
